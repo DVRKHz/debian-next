@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import {
   BookOpen,
   Cloud,
@@ -9,6 +10,10 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useLocale } from "@/lib/i18n";
+import { getDownloadResolutionUrl } from "@/lib/download";
+
+const netinstFallbackUrl =
+  "https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/";
 
 const resources = [
   {
@@ -16,7 +21,7 @@ const resources = [
     title: "installationImages",
     links: [
       {
-        href: "https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/debian-13.7.0-amd64-netinst.iso",
+        href: netinstFallbackUrl,
         label: "netinstImage",
       },
       {
@@ -69,6 +74,43 @@ const resources = [
 
 export function DownloadResources() {
   const { t } = useLocale();
+  const [netinstUrl, setNetinstUrl] = useState(netinstFallbackUrl);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function resolveNetinst() {
+      try {
+        const response = await fetch(
+          getDownloadResolutionUrl({
+            branch: "stable",
+            architecture: "amd64",
+            media: "netinst",
+          }),
+          { signal: controller.signal },
+        );
+        if (!response.ok) return;
+
+        const result: unknown = await response.json();
+        if (
+          typeof result === "object" &&
+          result !== null &&
+          "url" in result &&
+          typeof result.url === "string" &&
+          result.url.startsWith("https://cdimage.debian.org/")
+        ) {
+          setNetinstUrl(result.url);
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          console.error("Unable to resolve the latest Debian netinst image.", error);
+        }
+      }
+    }
+
+    void resolveNetinst();
+    return () => controller.abort();
+  }, []);
 
   return (
     <section className="py-16">
@@ -100,9 +142,13 @@ export function DownloadResources() {
                 </div>
                 <ul className="space-y-3">
                   {links.map(({ href, label }, linkIndex) => (
-                    <li key={href}>
+                    <li key={label}>
                       <a
-                        href={href}
+                        href={
+                          groupIndex === 0 && linkIndex === 0
+                            ? netinstUrl
+                            : href
+                        }
                         target="_blank"
                         rel="noreferrer"
                         className="inline-flex items-start gap-2 text-sm text-debian-link hover:underline dark:text-debian-link-dark"

@@ -2,8 +2,13 @@
 
 import { Download } from "lucide-react";
 import { useLocale } from "@/lib/i18n";
+import type { StableRelease } from "@/lib/debian-release";
 
-export function Hero() {
+type HeroProps = {
+  stableRelease: StableRelease;
+};
+
+export function Hero({ stableRelease }: HeroProps) {
   const { t } = useLocale();
   const stats = [
     ["59,000+", "statPackages"],
@@ -30,7 +35,10 @@ export function Hero() {
         <div className="hero-entrance mx-auto max-w-4xl text-center">
           <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-debian-teal/40 bg-debian-teal/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-debian-teal-dark dark:text-debian-teal light:border-white/35 light:bg-slate-950/25 light:text-white">
             <span className="h-2 w-2 animate-pulse rounded-full bg-debian-teal" />
-            {t("heroBadge")}
+            {t("heroBadge", {
+              version: stableRelease.version,
+              codename: stableRelease.codename,
+            })}
           </div>
           <h1 className="mb-6 text-4xl font-extrabold leading-[1.15] tracking-tight sm:text-6xl">
             <span className="text-white">{t("heroUniversal")}</span>

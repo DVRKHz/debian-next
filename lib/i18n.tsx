@@ -48,7 +48,7 @@ const english = {
   openMenu: "Open mobile menu",
   closeMenu: "Close mobile menu",
   getDebian: "Get Debian 13.7",
-  heroBadge: 'Debian 13.7 "Trixie" is the Current Stable Release',
+  heroBadge: 'Debian {version} "{codename}" is the Current Stable Release',
   heroStart: "The Rock-Solid Foundation for",
   heroEnd: "Your Digital Freedom",
   heroDescription:
@@ -899,10 +899,18 @@ export function useLocale() {
           value = value.replace(/\s*13(?:\.7)?/g, "");
         }
         if (
+          key === "heroBadge" &&
+          values?.version &&
+          values.codename
+        ) {
+          value = value
+            .replace(/\b13(?:\.\d+)?\b/g, values.version)
+            .replace(/Trixie/gi, values.codename);
+        }
+        if (
           locale !== "en" &&
           [
             "getDebian",
-            "heroBadge",
             "stableOption",
             "stableVersion",
             "stableAction",
